@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Привычки">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1d1929" media="(prefers-color-scheme: dark)">
+<script src="config.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>Мои привычки</title>
+
+<style>
+@font-face{font-family:Unbounded;font-weight:100 900;font-display:swap;src:url(unbounded-cyrillic.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Unbounded;font-weight:100 900;font-display:swap;src:url(unbounded-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-cyrillic.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1929);--ink:light-dark(#17131f,#f6f3fb);--dim:light-dark(#6b6577,#aaa2bb);--line:light-dark(#e2dee9,#3a3350);--soft:light-dark(#f3f1f6,#2a2439);--dark:#17131f;--disp:Unbounded,Onest,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;-webkit-user-select:none;user-select:none;background:var(--bg);color:var(--ink);font:16px/1.4 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,p{margin:0}[hidden]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.c{--pale:light-dark(color-mix(in srgb,var(--c) 24%,#fff),color-mix(in srgb,var(--c) 22%,#1d1929))}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.app{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(48px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+input{-webkit-user-select:text;user-select:text}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+#date{color:var(--dim);font-weight:500}
+#sync{min-height:32px;padding:0;display:flex;align-items:center;gap:7px;color:var(--dim);font-size:13px}#sync i{width:8px;height:8px;border-radius:50%;background:#4fd08a}#sync[data-s=load] i,#sync[data-s=save] i{background:#ffd23f}#sync[data-s=off] i,#sync[data-s=local] i{background:#ff7262}
+.big{padding:22px 0 20px}
+h1{font:700 clamp(44px,13vw,64px)/1 var(--disp);letter-spacing:-.03em}h1 small{font-size:.42em;color:var(--dim);letter-spacing:0;margin-left:.2em}
+.big p{color:var(--dim);font-size:17px;margin-top:8px}
+</style>
+<div class="app">
+<header><p id="date"></p><button id="sync" data-s="local" hidden><i></i><span></span></button></header>
+<div class="big"><h1 id="count">&nbsp;</h1><p id="sub"></p></div>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 -6px 22px}
+.week button{display:grid;justify-items:center;gap:6px;padding:8px 0;border-radius:16px;font-size:13px;color:var(--dim)}
+.week b{font-size:15px;font-weight:600;color:var(--ink)}
+.week [aria-pressed=true]{background:var(--soft)}
+.f{width:26px;height:34px;border-radius:7px;overflow:hidden;display:flex;flex-direction:column;background:var(--soft)}.f i{flex:1;background:var(--pale)}.f i.d{background:var(--c)}
+</style>
+<style>
+#login{display:grid;gap:14px;max-width:420px}#login p{color:var(--dim)}
+#login label{display:grid;gap:6px;font-weight:600}
+#login input{height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:17px;font-weight:400}#login input:focus{outline:none;border-color:var(--ink)}
+.lbtn{min-height:54px;border-radius:16px;font-weight:700;background:var(--ink);color:var(--bg)}.lbtn.sec{background:var(--soft);color:var(--ink)}.lnk{color:var(--dim);text-decoration:underline;text-underline-offset:3px;justify-self:start}
+#lerr{color:light-dark(#c0362c,#ff8a7a);font-weight:600;min-height:1.4em}
+body.auth #week,body.auth #list,body.auth #empty,body.auth #add,body.auth #hint{display:none!important}
+</style>
+<form id="login" hidden novalidate>
+  <p>Войдите, и привычки будут одинаковыми на iPhone, iPad и ноутбуке.</p>
+  <label for="le">Почта<input type="email" id="le" autocomplete="username" inputmode="email" autocapitalize="off"></label>
+  <label for="lp">Пароль<input type="password" id="lp" autocomplete="current-password" minlength="6"></label>
+  <button class="lbtn" id="lin">Войти</button>
+  <button type="button" class="lbtn sec" id="lup">Создать аккаунт</button>
+  <button type="button" class="lnk" id="lfg">Забыли пароль?</button>
+  <p id="lerr" role="alert"></p>
+</form>
+<div class="week" id="week"></div>
+
+<style>
+.flag{border-radius:24px;overflow:hidden;display:grid}
+@media(max-width:600px){.flag{margin:0 -20px;border-radius:0}}
+.row{position:relative;display:flex;align-items:center;background:var(--pale);isolation:isolate}
+.row::before{content:"";position:absolute;inset:0;background:var(--c);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.row.done{color:var(--dark)}.row.done::before{transform:scaleX(1)}
+.hit{flex:1;display:flex;align-items:center;gap:16px;text-align:left;min-height:80px;padding:12px 8px 12px 22px}
+.hit>span:not(.ok){flex:1}.hit b{display:block;font-size:19px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.hit small{display:block;font-size:14px;opacity:.75;margin-top:2px}
+.ok{width:38px;height:38px;border-radius:50%;border:2.5px solid currentColor;opacity:.45;display:grid;place-items:center;flex:none}.ok svg{visibility:hidden;stroke-width:3.2;width:20px;height:20px}
+.done .ok{opacity:1;background:var(--dark);border-color:var(--dark);color:var(--c)}.done .ok svg{visibility:visible}
+.more{width:44px;display:grid;place-items:center;opacity:.55;margin-right:8px;border-radius:12px}
+.row :focus-visible{outline-offset:-4px;outline-color:currentColor}
+.win .row{animation:wave .5s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--n)*60ms)}@keyframes wave{40%{transform:translateX(14px)}}
+#add{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:2px dashed var(--line);border-radius:20px;font-weight:600;color:var(--dim)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.pre button{display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;border-radius:16px;background:var(--pale);font-weight:600;min-height:48px}.pre svg.i{width:20px;height:20px}
+#hint{color:var(--dim);font-size:14px;text-align:center;margin-top:18px}
+</style>
+<div class="flag" id="list"></div>
+<div id="empty" hidden><div class="pre" id="pre"></div></div>
+<button id="add"><svg class="i"><use href="#i-plus"/></svg>Добавить привычку</button>
+<p id="hint" hidden>Нажмите на полосу — привычка сделана. Ещё раз — отметка снимется.</p>
+</div>
+
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(480px,100%);max-width:100%;max-height:min(92%,820px);border-radius:28px;overflow:auto}dialog::backdrop{background:#17131f99}
+@media(max-width:600px){dialog{margin:auto 0 0;border-radius:28px 28px 0 0}}
+dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}
+.hd{background:var(--c);color:var(--dark);display:flex;align-items:center;gap:14px;padding:14px 10px 14px 22px}.hd svg.i:first-child{width:28px;height:28px}.hd h2{flex:1;font:700 19px/1.2 var(--disp);overflow-wrap:anywhere}.x{width:44px;display:grid;place-items:center}
+.bd{padding:20px 22px max(24px,env(safe-area-inset-bottom,0px));display:grid;gap:20px}
+.lb{font-weight:600;display:block;margin-bottom:9px}fieldset{border:0;margin:0;padding:0}legend{font-weight:600;padding:0;margin-bottom:9px}
+#name{width:100%;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:17px}#name:focus{outline:none;border-color:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.pick label{position:relative;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.pick label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.cols label{background:var(--c)}.cols svg{visibility:hidden;color:var(--dark);stroke-width:3.4}.cols label:has(:checked) svg{visibility:visible}
+.icons label:has(:checked){background:var(--c);color:var(--dark)}
+.acts{display:flex;gap:8px}.btn{flex:1;min-height:54px;border-radius:16px;font-weight:700;background:var(--ink);color:var(--bg)}.btn.del{flex:0 0 auto;padding:0 18px;background:var(--soft);color:var(--ink);font-weight:600}
+#toast{position:fixed;inset:auto auto max(24px,env(safe-area-inset-bottom,0px)) 50%;transform:translateX(-50%);margin:0;border:0;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:12px;min-height:54px}#toast:not(:popover-open){display:none}#toast button{flex:none;font-weight:700;padding:0 12px;text-decoration:underline;text-underline-offset:3px}
+</style>
+<dialog id="sheet" aria-labelledby="stitle"><form id="form" class="c" novalidate>
+  <div class="hd"><svg class="i"><use id="sicon" href="#i-sparkles"/></svg><h2 id="stitle">Новая привычка</h2><button type="button" class="x" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="bd">
+    <div><label class="lb" for="name">Название</label><input type="text" id="name" maxlength="50" autocomplete="off" placeholder="Например, зарядка"></div>
+    <fieldset><legend>Цвет</legend><div class="pick cols" id="colors"></div></fieldset>
+    <fieldset><legend>Значок</legend><div class="pick icons" id="icons"></div></fieldset>
+    <div class="acts"><button type="button" class="btn del" id="del">Удалить</button><button class="btn" id="save">Добавить</button></div>
+  </div></form></dialog>
+<div id="toast" role="status" popover="manual"><span></span><button></button></div>
+<svg hidden style="display:none"><!-- Lucide icons, ISC license --><symbol id="i-alarm-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/> <path d="M12 9v4l2 2"/> <path d="M5 3 2 6"/> <path d="m22 6-3-3"/> <path d="M6.38 18.7 4 21"/> <path d="M17.64 18.67 20 21"/></symbol><symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/> <path d="M10 2c1 .5 2 2 2 5"/></symbol><symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/> <circle cx="5.5" cy="17.5" r="3.5"/> <circle cx="15" cy="5" r="1"/> <path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14"/> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol><symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/> <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/> <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/> <path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/> <path d="M3.477 10.896a4 4 0 0 1 .585-.396"/> <path d="M19.938 10.5a4 4 0 0 1 .585.396"/> <path d="M6 18a4 4 0 0 1-1.967-.516"/> <path d="M19.967 17.484A4 4 0 0 1 18 18"/></symbol><symbol id="i-candy-off" viewBox="0 0 24 24"><path d="m8.5 8.5-1 1a4.95 4.95 0 0 0 7 7l1-1"/> <path d="M11.843 6.187A4.947 4.947 0 0 1 16.5 7.5a4.947 4.947 0 0 1 1.313 4.657"/> <path d="M14 16.5V14"/> <path d="M14 6.5v1.843"/> <path d="M10 10v7.5"/> <path d="m16 7 1-5 1.367.683A3 3 0 0 0 19.708 3H21v1.292a3 3 0 0 0 .317 1.341L22 7l-5 1"/> <path d="m8 17-1 5-1.367-.683A3 3 0 0 0 4.292 21H3v-1.292a3 3 0 0 0-.317-1.341L2 17l5-1"/> <line x1="2" x2="22" y1="2" y2="22"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-cigarette-off" viewBox="0 0 24 24"><path d="M12 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h13"/> <path d="M18 8c0-2.5-2-2.5-2-5"/> <path d="m2 2 20 20"/> <path d="M21 12a1 1 0 0 1 1 1v2a1 1 0 0 1-.5.866"/> <path d="M22 8c0-2.5-2-2.5-2-5"/> <path d="M7 12v4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/> <polyline points="8 6 2 12 8 18"/></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6"/> <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/> <path d="m21.5 21.5-1.4-1.4"/> <path d="M3.9 3.9 2.5 2.5"/> <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/> <circle cx="19" cy="12" r="1"/> <circle cx="5" cy="12" r="1"/></symbol><symbol id="i-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/> <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/> <path d="M16 17h4"/> <path d="M4 13h4"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol><symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/> <path d="m4 14 6-6 2-3"/> <path d="M2 5h12"/> <path d="M7 2h1"/> <path d="m22 22-5-10-5 10"/> <path d="M14 18h6"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/> <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/> <circle cx="6" cy="18" r="3"/> <circle cx="18" cy="16" r="3"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/> <path d="M12 5v14"/></symbol><symbol id="i-shower-head" viewBox="0 0 24 24"><path d="m4 4 2.5 2.5"/> <path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/> <path d="M15 5 5 15"/> <path d="M14 17v.01"/> <path d="M10 16v.01"/> <path d="M13 13v.01"/> <path d="M16 10v.01"/> <path d="M11 20v.01"/> <path d="M17 14v.01"/> <path d="M20 11v.01"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/> <path d="M12 18h.01"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/> <path d="M20 3v4"/> <path d="M22 5h-4"/> <path d="M4 17v2"/> <path d="M5 18H3"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <circle cx="9" cy="7" r="4"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol></svg>
+
+<script>
+{
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${esc(n)}"/></svg>`;
+const pl=(n,a,b,c)=>{const x=Math.abs(n)%100,y=x%10;return x>10&&x<20?c:y==1?a:y>1&&y<5?b:c};
+const COL={coral:['#ff7262','Коралловый'],orange:['#ff9f38','Оранжевый'],sun:['#ffd23f','Жёлтый'],lime:['#b9dd3a','Лаймовый'],mint:['#4fd08a','Мятный'],teal:['#35cfc9','Бирюзовый'],sky:['#5cbcff','Голубой'],blue:['#8199ff','Синий'],lilac:['#b794ff','Сиреневый'],pink:['#ff8cc6','Розовый']};
+const ICON={droplet:'Вода',dumbbell:'Спорт','book-open':'Книга',footprints:'Шаги',moon:'Сон','alarm-clock':'Подъём',brain:'Ум',languages:'Языки',apple:'Еда',bike:'Велосипед','shower-head':'Душ',heart:'Сердце',users:'Близкие',pencil:'Записи',code:'Код',music:'Музыка',wallet:'Деньги',smartphone:'Телефон','cigarette-off':'Без сигарет','candy-off':'Без сладкого',leaf:'Природа',sparkles:'Другое'};
+const PRE=[{name:'Пить воду',icon:'droplet',color:'sky'},{name:'Зарядка',icon:'dumbbell',color:'coral'},{name:'Читать',icon:'book-open',color:'sun'},{name:'Прогулка',icon:'footprints',color:'mint'},{name:'Английский',icon:'languages',color:'lilac'},{name:'Лечь до 23:00',icon:'moon',color:'blue'}];
+const colr=h=>(COL[h.color]||COL.sky)[0],icn=h=>ICON[h.icon]?h.icon:'sparkles';
+
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmt=(s,o)=>dt(s).toLocaleDateString('ru-RU',o),cap=s=>s[0].toUpperCase()+s.slice(1);
+let T=iso(new Date()),sel=T,H=new Map,ready=false;
+
+/* отметка: значение за день не меньше цели (у старых привычек с количеством цель — их число) */
+const goal=h=>h.kind=='count'||h.kind=='time'?Math.max(1,+h.goal||1):1,done=(h,d)=>(h.log?.[d]||0)>=goal(h);
+const list=()=>[...H.values()].sort((a,b)=>(a.order||0)-(b.order||0)||(a.id<b.id?-1:1));
+function streak(h){let d=done(h,T)?T:add(T,-1),n=0;while(done(h,d)&&n<3660){n++;d=add(d,-1)}return n}
+
+/* хранилище: Firebase, если он настроен в config.js; иначе только это устройство */
+const LS='habits-local',CFG=window.FIREBASE_CONFIG,G='https://www.gstatic.com/firebasejs/10.14.1/';
+let base=new Map,col=null,F=null,U=null,auth=null,user=null,unsub=null,login=false;
+const obj=x=>x&&typeof x=='object'&&!Array.isArray(x);
+const merge=(a,b)=>{for(const k in b)obj(b[k])&&obj(a[k])?merge(a[k],b[k]):a[k]=structuredClone(b[k]);return a};
+const apply=(m,id,o)=>{if(o.del)m.delete(id);else if(o.full)m.set(id,structuredClone(o.full));else if(m.has(id))merge(m.get(id),o.patch)};
+const readLocal=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch{return[]}};
+function rebuild(){H=new Map([...base].map(([k,v])=>[k,{...structuredClone(v),id:k}]));draw()}
+function status(k){const e=$('#sync');e.hidden=!CFG;e.dataset.s=k;e.querySelector('span').textContent={load:'Подключаюсь…',ok:'Синхронизировано',save:'Сохраняю…',off:'Нет сети, сохранится позже',local:'Только на этом устройстве'}[k]}
+const fail=e=>toast(e?.code=='permission-denied'?'Нет доступа: проверьте правила Firestore':'Не сохранилось, попробуйте ещё раз');
+function send(id,o){apply(base,id,o);
+  if(!col){try{localStorage.setItem(LS,JSON.stringify([...base]))}catch{toast('Не удалось сохранить: память браузера недоступна')}return rebuild()}
+  rebuild();const r=F.doc(col,id);(o.del?F.deleteDoc(r):o.full?F.setDoc(r,o.full):F.setDoc(r,o.patch,{merge:true})).catch(fail)}
+async function connect(){navigator.storage?.persist?.();
+  if(!CFG){base=new Map(readLocal());ready=true;return rebuild()}
+  status('load');draw();
+  try{const[A,Au,Fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(G+f)));U=Au;F=Fs;
+    const app=A.initializeApp(CFG);auth=U.initializeAuth(app,{persistence:[U.indexedDBLocalPersistence,U.browserLocalPersistence]});
+    const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+    U.onAuthStateChanged(auth,u=>signed(u,db))}
+  catch(e){base=new Map(readLocal());ready=true;status('local');rebuild();toast('Синхронизация не загрузилась, отметки сохраняются на устройстве')}}
+function signed(u,db){unsub?.();unsub=null;user=u;col=null;ready=true;login=!u;
+  if(!u){base=new Map;status('local');$('#sync').hidden=true;return rebuild()}
+  col=F.collection(db,'users',u.uid,'habits');status('load');let moved=false;
+  unsub=F.onSnapshot(col,{includeMetadataChanges:true},s=>{base=new Map(s.docs.map(d=>[d.id,d.data()]));
+    if(!s.metadata.fromCache&&!moved){moved=true;const l=readLocal();for(const[id,h]of l)if(!base.has(id))send(id,{full:h});if(l.length)localStorage.removeItem(LS)}
+    status(s.metadata.hasPendingWrites?'save':s.metadata.fromCache?(navigator.onLine?'load':'off'):'ok');rebuild()},
+    e=>{status('off');toast(e?.code=='permission-denied'?'Нет доступа: проверьте правила Firestore':'Синхронизация прервалась, обновите страницу')})}
+const AERR={'auth/invalid-credential':'Неверная почта или пароль','auth/wrong-password':'Неверная почта или пароль','auth/user-not-found':'Такого аккаунта нет. Нажмите «Создать аккаунт»','auth/email-already-in-use':'Такой аккаунт уже есть. Нажмите «Войти»','auth/weak-password':'Пароль: минимум 6 символов','auth/invalid-email':'Проверьте адрес почты','auth/missing-password':'Введите пароль','auth/network-request-failed':'Нет сети','auth/too-many-requests':'Слишком много попыток, подождите немного','auth/operation-not-allowed':'В Firebase не включён вход по почте'};
+async function act(f){const e=$('#le').value.trim(),p=$('#lp').value;$('#lerr').textContent='';if(!e)return $('#le').focus();
+  try{await f(e,p)}catch(x){$('#lerr').textContent=AERR[x?.code]||'Не получилось, попробуйте ещё раз'}}
+$('#login').addEventListener('submit',ev=>{ev.preventDefault();act((e,p)=>U.signInWithEmailAndPassword(auth,e,p))});
+$('#lup').addEventListener('click',()=>act((e,p)=>U.createUserWithEmailAndPassword(auth,e,p)));
+$('#lfg').addEventListener('click',()=>act(async e=>{await U.sendPasswordResetEmail(auth,e);$('#lerr').textContent='Письмо для смены пароля отправлено на '+e}));
+$('#sync').addEventListener('click',()=>user&&toast('Вы вошли как '+user.email,'Выйти',()=>U.signOut(auth)));
+addEventListener('online',()=>col&&status('load'));addEventListener('offline',()=>col&&status('off'));
+addEventListener('storage',e=>{if(e.key==LS&&!col){base=new Map(readLocal());rebuild()}});
+
+/* рисование */
+function put(e,h){if(e._h===h)return;const k=e.contains(document.activeElement)&&document.activeElement.dataset.k;e._h=h;e.innerHTML=h;if(k)e.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus()}
+const rows=new Map;
+function row(h,n){let e=rows.get(h.id);if(!e){e=document.createElement('div');e.dataset.id=h.id;e.innerHTML=`<button class="hit" data-a="tap"><svg class="i"><use/></svg><span><b></b><small></small></span><span class="ok">${ic('check')}</span></button><button class="more" data-a="edit" aria-label="Изменить">${ic('ellipsis')}</button>`;rows.set(h.id,e)}
+  const d=done(h,sel),s=streak(h),q=x=>e.querySelector(x);
+  e.className='row c'+(d?' done':'');e.style.setProperty('--c',colr(h));e.style.setProperty('--n',n);
+  q('use').setAttribute('href','#i-'+icn(h));q('b').textContent=h.name;q('.hit').setAttribute('aria-pressed',d);
+  q('small').textContent=s>1?`${s} ${pl(s,'день','дня','дней')} подряд`:d?'Сделано':'Не отмечено';return e}
+function draw(){const L=list(),n=L.filter(h=>done(h,sel)).length,y=add(T,-1);
+  $('#date').textContent=cap(fmt(sel,{weekday:'long',day:'numeric',month:'long'}));
+  document.body.classList.toggle('auth',login);$('#login').hidden=!login;if(login){$('#count').textContent='Привычки';$('#sub').textContent='Синхронизация между устройствами';return}
+  if(!ready){$('#count').innerHTML='&nbsp;';$('#sub').textContent='Загружаю…';return}
+  const day=sel==T?'сегодня':sel==y?'вчера':fmt(sel,{day:'numeric',month:'long'});
+  if(!L.length){$('#count').textContent='Привычки';$('#sub').textContent='Выберите первую или добавьте свою.'}
+  else if(n==L.length){$('#count').textContent='Всё сделано';$('#sub').textContent=`${n} из ${n} ${day}. Флаг собран.`}
+  else{$('#count').innerHTML=`${n}<small>из ${L.length}</small>`;$('#sub').textContent=`сделано ${day}`}
+  put($('#week'),L.length?Array.from({length:7},(_,i)=>{const d=add(T,i-6);return`<button data-d="${d}" data-k="w${i}" aria-pressed="${d==sel}" aria-label="${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}"><span>${esc(fmt(d,{weekday:'short'}))}</span><span class="f">${L.map(h=>`<i class="c ${done(h,d)?'d':''}" style="--c:${colr(h)}"></i>`).join('')}</span><b>${+d.slice(8)}</b></button>`}).join(''):'');
+  const f=$('#list');L.forEach((h,i)=>{const e=row(h,i);if(f.children[i]!=e)f.insertBefore(e,f.children[i]||null)});while(f.children.length>L.length)f.lastChild.remove();
+  $('#empty').hidden=L.length>0;$('#hint').hidden=!L.length||L.some(h=>Object.keys(h.log||{}).length>1);
+  put($('#pre'),PRE.filter(p=>!L.some(h=>h.name==p.name)).map(p=>`<button class="c" style="--c:${colr(p)}" data-pre="${esc(p.name)}">${ic(p.icon)}${esc(p.name)}</button>`).join(''))}
+
+/* действия */
+let tt;function toast(m,a,f){const t=$('#toast');if(t.matches(':popover-open'))t.hidePopover();t.showPopover();t.children[0].textContent=m;const b=t.children[1];b.hidden=!a;b.textContent=a||'';b.onclick=()=>{t.hidePopover();f()};clearTimeout(tt);tt=setTimeout(()=>t.matches(':popover-open')&&t.hidePopover(),a?6000:3500)}
+function tap(h){const L=list(),was=L.every(x=>done(x,sel));send(h.id,{patch:{log:{[sel]:done(h,sel)?0:goal(h)}}});
+  if(!was&&list().every(x=>done(x,sel))){const f=$('#list');f.classList.remove('win');void f.offsetWidth;f.classList.add('win');setTimeout(()=>f.classList.remove('win'),1500);navigator.vibrate?.(30)}}
+function create(p){const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),o=Math.max(0,...[...H.values()].map(h=>h.order||0))+1;
+  send(id,{full:{name:'',icon:'sparkles',color:'sky',stage:'build',freq:'daily',days:[0,1,2,3,4],per:3,kind:'check',goal:1,unit:'',step:1,slot:0,target:66,soft:true,log:{},weeks:{},created:T,order:o,...p}})}
+
+const fm=$('#form');let cur=null;
+$('#colors').innerHTML=Object.entries(COL).map(([k,[c,n]])=>`<label style="--c:${c}"><input type="radio" name="color" value="${k}" id="f-c-${k}" aria-label="${n}">${ic('check')}</label>`).join('');
+$('#icons').innerHTML=Object.entries(ICON).map(([k,n])=>`<label title="${n}"><input type="radio" name="icon" value="${k}" id="f-i-${k}" aria-label="${n}">${ic(k)}</label>`).join('');
+const g=n=>fm.querySelector(`[name=${n}]:checked`)?.value;
+function sync(){fm.style.setProperty('--c',COL[g('color')]?.[0]);$('#sicon').setAttribute('href','#i-'+(g('icon')||'sparkles'));$('#stitle').textContent=$('#name').value.trim()||(cur?'Привычка':'Новая привычка')}
+function open(h){cur=h?.id||null;const k=Object.keys(COL);$('#name').value=h?.name||'';
+  const c=h?.color||k[(H.size*3)%k.length],i=h?icn(h):'sparkles';fm.querySelector(`[name=color][value="${CSS.escape(c)}"]`)?.click();fm.querySelector(`[name=icon][value="${CSS.escape(i)}"]`)?.click();
+  $('#del').hidden=!h;$('#save').textContent=h?'Сохранить':'Добавить';sync();$('#sheet').showModal();$('#sheet').scrollTop=0;if(!h&&matchMedia('(hover:hover)').matches)$('#name').focus()}
+fm.addEventListener('input',sync);
+fm.addEventListener('submit',e=>{e.preventDefault();const name=$('#name').value.trim();if(!name){$('#name').focus();return toast('Напишите название')}
+  const v={name,color:g('color')||'sky',icon:g('icon')||'sparkles'};if(cur)send(cur,{patch:v});else create(v);$('#sheet').close()});
+$('#del').addEventListener('click',()=>{const h=H.get(cur);if(!h)return;const c=structuredClone(h);delete c.id;$('#sheet').close();send(h.id,{del:true});toast(`«${h.name}» удалена`,'Вернуть',()=>send(h.id,{full:c}))});
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.tagName=='DIALOG')e.target.close();return}const D=b.dataset;
+  if('close'in D)return b.closest('dialog').close();if(b.id=='add')return open(null);if(D.d){sel=D.d;return draw()}
+  if(D.pre){create(PRE.find(p=>p.name==D.pre));return}
+  if(D.a){const h=H.get(b.closest('[data-id]')?.dataset.id);if(!h)return;D.a=='tap'?tap(h):open(h)}});
+const roll=()=>{const n=iso(new Date());if(n!=T){if(sel==T)sel=n;T=n;draw()}};setInterval(roll,30000);document.addEventListener('visibilitychange',roll);
+connect();
+if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
