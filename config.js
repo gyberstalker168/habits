@@ -1,3 +1,9 @@
-// Настройки Firebase. Вставьте вместо null объект firebaseConfig из консоли Firebase.
-// Пока здесь null, приложение хранит отметки только на этом устройстве.
-window.FIREBASE_CONFIG = null;
+// Настройки Firebase.
+// Вставьте на пустую строку ниже скопированный из Firebase блок «const firebaseConfig = { ... };» целиком.
+
+// ↓ вставить сюда ↓
+
+
+// ↑ вставить сюда ↑
+
+window.FIREBASE_CONFIG = typeof firebaseConfig !== "undefined" ? firebaseConfig : null;
